@@ -1,4 +1,4 @@
-const CACHE = 'studytracko-v15';
+const CACHE = 'studytracko-v16';
 const ASSETS = [
   './',
   './login.html',
@@ -33,8 +33,9 @@ self.addEventListener('fetch', e => {
   } catch {
     return;
   }
-  // Never intercept cross-origin or Firebase/Google API requests.
+  // Never intercept cross-origin or Firebase Auth proxy requests.
   if (reqUrl.origin !== self.location.origin) return;
+  if (reqUrl.pathname.startsWith('/__/')) return;
   // Network first with offline cache fallback for same-origin app shell assets.
   e.respondWith(
     fetch(e.request).catch(() => caches.match(e.request))
