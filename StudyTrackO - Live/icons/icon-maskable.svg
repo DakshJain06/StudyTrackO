@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Maskable: keep important content inside the safe zone (center ~80%) -->
+  <rect width="512" height="512" fill="#4a9eff"/>
+  <g fill="none" stroke="#ffffff" stroke-linejoin="round">
+    <polygon points="256,90 410,178 410,334 256,422 102,334 102,178" stroke-width="24"/>
+    <circle cx="256" cy="256" r="84" stroke-width="24"/>
+  </g>
+</svg>

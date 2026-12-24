@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudyTrackO | Focus Timer & Study Analytics for Students</title>
+<meta name="description" content="The ultimate study dashboard designed to help you manage your time, track your subjects, and achieve your academic goals with Pomodoro timers and deep analytics.">
+<meta name="keywords" content="study planner, focus timer, pomodoro for students, study tracker, analytics, student dashboard, exam preparation">
+<meta name="robots" content="index, follow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="StudyTrackO">
+<meta property="og:title" content="StudyTrackO | Focus Timer & Study Analytics for Students">
+<meta property="og:description" content="The ultimate study dashboard designed to help you manage your time, track your subjects, and achieve your academic goals.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="StudyTrackO | Focus Timer & Study Analytics">
+<meta name="twitter:description" content="The ultimate study dashboard designed to help you manage your time, track your subjects, and achieve your academic goals.">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234a9eff'/%3E%3Cpolygon points='16,3 28,9.5 28,22.5 16,29 4,22.5 4,9.5' fill='none' stroke='white' stroke-width='2' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='16' r='5' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,700&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "StudyTrackO",
+  "applicationCategory": "EducationalApplication",
+  "operatingSystem": "Web",
+  "description": "The ultimate study dashboard designed to help you manage your time, track your subjects, and achieve your academic goals."
+}
+</script>
+<style>
+  :root {
+    --bg: #050505;
+    --bg-card: #0f0f10;
+    --bg-card2: #111113;
+    --accent-orange: #f97316;
+    --accent-teal: #14b8a6;
+    --accent-green: #22c55e;
+    --text: #f0f0f0;
+    --text-muted: #6b7280;
+    --text-dim: #9ca3af;
+    --border: rgba(255,255,255,0.06);
+    --border-card: rgba(255,255,255,0.08);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Barlow', sans-serif;
+    font-weight: 400;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* Noise grain overlay */
+  body::after {
+    content: '';
+    position: fixed; inset: 0; z-index: 9999;
+    pointer-events: none; opacity: 0.03;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 150px 150px;
+  }
+
+  /* Scroll reveal */
+  .reveal {
+    opacity: 0; transform: translateY(24px);
+    transition: opacity 0.6s cubic-bezier(0.16,1,0.3,1), transform 0.6s cubic-bezier(0.16,1,0.3,1);
+  }
+  .reveal.visible { opacity: 1; transform: none; }
+  .reveal-d1 { transition-delay: 0.08s; }
+  .reveal-d2 { transition-delay: 0.16s; }
+  .reveal-d3 { transition-delay: 0.24s; }
+  .reveal-d4 { transition-delay: 0.32s; }
+
+  /* ── NAV ── */
+  header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 18px 56px;
+    background: rgba(5,5,5,0.7);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    position: fixed; width: 100%; z-index: 100;
+    border-bottom: 1px solid var(--border);
+    transition: padding 0.3s, background 0.3s;
+  }
+  header.scrolled { padding: 12px 56px; background: rgba(5,5,5,0.92); }
+  .logo {
+    font-family: 'Barlow', sans-serif; font-weight: 800; font-size: 20px;
+    color: #fff; text-decoration: none; display: flex; align-items: center; gap: 10px;
+    letter-spacing: 0.5px; text-transform: uppercase;
+    white-space: nowrap; flex-shrink: 0;
+  }
+  .logo-icon {
+    width: 30px; height: 30px;
+    background: #4a9eff;
+    border-radius: 7px; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 12px rgba(74,158,255,0.4);
+  }
+  .nav-links { display: flex; gap: 40px; }
+  .nav-links a {
+    color: var(--text-dim); text-decoration: none; font-size: 14px; font-weight: 500;
+    transition: color 0.2s; letter-spacing: 0.3px; position: relative; padding-bottom: 2px;
+  }
+  .nav-links a::after {
+    content: ''; position: absolute; bottom: -2px; left: 0; width: 0; height: 1px;
+    background: var(--accent-orange); transition: width 0.25s;
+  }
+  .nav-links a:hover { color: #fff; }
+  .nav-links a:hover::after { width: 100%; }
+  .btn-login {
+    padding: 9px 22px; background: #fff; color: #000; text-decoration: none;
+    border-radius: 9999px; font-weight: 700; font-size: 14px;
+    transition: transform 0.2s, box-shadow 0.2s;
+    letter-spacing: 0.2px; box-shadow: 0 0 0 rgba(255,255,255,0);
+    white-space: nowrap; flex-shrink: 0;
+  }
+  .btn-login:hover { transform: translateY(-1px); box-shadow: 0 4px 20px rgba(255,255,255,0.15); }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh; display: flex; align-items: center;
+    padding: 132px 56px 80px;
+    position: relative; overflow: hidden;
+  }
+  .hero-grid {
+    position: relative; z-index: 1;
+    width: 100%; max-width: 1280px; margin: 0 auto;
+    display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+    align-items: center; gap: 48px;
+  }
+  .hero-grid > * { min-width: 0; }
+  .hero-glow {
+    position: absolute; top: -100px; right: -100px;
+    width: 800px; height: 800px;
+    background: radial-gradient(circle, rgba(249,115,22,0.10) 0%, transparent 60%);
+    pointer-events: none; z-index: 0;
+    animation: pulse-glow 6s ease-in-out infinite alternate;
+  }
+  .hero-glow2 {
+    position: absolute; bottom: -200px; left: 5%;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(74,158,255,0.07) 0%, transparent 65%);
+    pointer-events: none; z-index: 0;
+  }
+  @keyframes pulse-glow {
+    0% { opacity: 1; transform: scale(1); }
+    100% { opacity: 0.6; transform: scale(1.08); }
+  }
+  .hero-content { position: relative; z-index: 1; max-width: 680px; }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 5px 14px; border-radius: 9999px;
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+    color: var(--text-dim); font-size: 12px; font-weight: 600; margin-bottom: 32px;
+    letter-spacing: 1.5px; text-transform: uppercase;
+    animation: fade-up 0.6s ease both;
+  }
+  .hero-badge span { width: 6px; height: 6px; border-radius: 50%; background: var(--accent-teal); display: inline-block; animation: blink 2s ease infinite; }
+  @keyframes blink { 0%,100% { opacity:1; } 50% { opacity:0.3; } }
+  @keyframes fade-up { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:none; } }
+  .hero h1 {
+    font-family: 'Barlow', sans-serif; font-weight: 900;
+    font-size: clamp(52px, 7.5vw, 96px);
+    line-height: 0.95; letter-spacing: -0.02em;
+    margin-bottom: 12px; text-transform: uppercase;
+    animation: fade-up 0.7s 0.1s ease both;
+  }
+  .hero h1 .line-normal { color: #fff; display: block; }
+  .hero h1 .line-dim { color: #333; display: block; }
+  .hero h1 .line-accent { color: var(--accent-orange); display: block; }
+  .hero-sub {
+    font-size: 17px; color: var(--text-dim); max-width: 520px;
+    margin-bottom: 36px; margin-top: 28px; line-height: 1.65;
+    animation: fade-up 0.7s 0.2s ease both;
+  }
+  /* Hero stats row */
+  .hero-stats {
+    display: flex; gap: 32px; margin-bottom: 32px;
+    animation: fade-up 0.7s 0.25s ease both;
+  }
+  .hero-stat { display: flex; flex-direction: column; gap: 2px; }
+  .hero-stat-num { font-size: 22px; font-weight: 900; color: #fff; letter-spacing: -0.5px; }
+  .hero-stat-num span { color: var(--accent-orange); }
+  .hero-stat-label { font-size: 11px; color: var(--text-muted); letter-spacing: 1px; text-transform: uppercase; font-weight: 500; }
+  .hero-stat-divider { width: 1px; background: rgba(255,255,255,0.08); align-self: stretch; }
+  .hero-features-list {
+    display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 44px;
+    animation: fade-up 0.7s 0.3s ease both;
+  }
+  .hero-tag {
+    padding: 4px 12px; border-radius: 9999px;
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.06);
+    font-size: 12px; color: var(--text-dim); font-weight: 500; letter-spacing: 0.2px;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .hero-tag:hover { border-color: rgba(249,115,22,0.3); color: var(--text); }
+  .hero-tag::before { content: '● '; color: var(--accent-teal); font-size: 8px; vertical-align: middle; }
+  .hero-btns { display: flex; gap: 14px; align-items: center; animation: fade-up 0.7s 0.35s ease both; }
+  .btn-primary {
+    padding: 13px 30px; background: #fff;
+    color: #000; text-decoration: none; border-radius: 9999px;
+    font-weight: 700; font-size: 14px; transition: transform 0.2s, box-shadow 0.2s;
+    letter-spacing: 0.3px;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(255,255,255,0.18); }
+  .btn-secondary {
+    padding: 13px 30px; background: transparent; border: 1px solid rgba(255,255,255,0.12);
+    color: #fff; text-decoration: none; border-radius: 9999px;
+    font-weight: 600; font-size: 14px; transition: background 0.2s, border-color 0.2s;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .btn-secondary:hover { background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.22); }
+  .btn-secondary svg { width: 14px; height: 14px; }
+  .btn-install {
+    padding: 13px 22px; background: rgba(20,184,166,0.12);
+    border: 1px solid rgba(20,184,166,0.35); color: #5eead4;
+    border-radius: 9999px; font-family: 'Barlow', sans-serif; font-weight: 700; font-size: 14px;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 7px; transition: all 0.2s;
+  }
+  .btn-install:hover { background: rgba(20,184,166,0.22); transform: translateY(-2px); }
+  .btn-install.hidden { display: none !important; }
+
+  /* ── HERO INTERACTIVE PREVIEW CARD (#1) ── */
+  .hero-demo-wrap {
+    position: relative;
+    animation: fade-up 0.8s 0.25s ease both;
+  }
+  .hero-demo-card {
+    background: linear-gradient(160deg, rgba(20,20,24,0.96), rgba(12,12,14,0.98));
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 22px;
+    padding: 22px;
+    box-shadow: 0 28px 80px rgba(0,0,0,0.65), 0 0 0 1px rgba(249,115,22,0.08);
+    position: relative; overflow: hidden;
+  }
+  .hero-demo-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--accent-teal), var(--accent-orange));
+  }
+  .hd-top {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    gap: 12px; margin-bottom: 18px; flex-wrap: wrap;
+  }
+  .hd-modes { display: flex; gap: 6px; flex-wrap: wrap; }
+  .hd-mode-btn {
+    padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border-card);
+    background: rgba(255,255,255,0.03); color: var(--text-dim);
+    font-family: 'Barlow', sans-serif; font-size: 12px; font-weight: 700;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .hd-mode-btn:hover { color: #fff; border-color: rgba(255,255,255,0.2); }
+  .hd-mode-btn.active { background: var(--accent-orange); border-color: var(--accent-orange); color: #fff; }
+  .hd-goal-pill {
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 12px; padding: 7px 11px; min-width: 148px; text-align: left;
+  }
+  .hd-goal-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--text-muted);
+  }
+  .hd-goal-head b { color: var(--accent-teal); }
+  .hd-goal-val { font-size: 13px; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; margin-top: 2px; }
+  .hd-goal-bar { height: 3px; background: rgba(255,255,255,0.08); border-radius: 999px; margin-top: 5px; overflow: hidden; }
+  .hd-goal-fill { height: 100%; background: linear-gradient(90deg, var(--accent-teal), var(--accent-orange)); width: 78%; transition: width 0.3s; }
+
+  .hd-ring-wrap {
+    position: relative; width: 176px; height: 176px; margin: 10px auto 16px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .hd-ring-svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+  .hd-ring-bg { fill: none; stroke: rgba(255,255,255,0.06); stroke-width: 7; }
+  .hd-ring-fg {
+    fill: none; stroke: var(--accent-orange); stroke-width: 7; stroke-linecap: round;
+    stroke-dasharray: 477.5; stroke-dashoffset: 110;
+    filter: drop-shadow(0 0 10px rgba(249,115,22,0.45));
+    transition: stroke-dashoffset 0.35s ease, stroke 0.25s;
+  }
+  .hd-clock { text-align: center; }
+  .hd-time {
+    font-family: 'Barlow', sans-serif; font-weight: 900; font-size: 40px;
+    letter-spacing: 1px; line-height: 1; font-variant-numeric: tabular-nums; color: #fff;
+  }
+  .hd-phase { font-size: 11px; color: var(--text-dim); margin-top: 5px; letter-spacing: 0.6px; text-transform: uppercase; }
+
+  .hd-subjects { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+  .hd-sub-chip {
+    padding: 6px 12px; border-radius: 999px; font-size: 11px; font-weight: 600;
+    border: 1px solid var(--border-card); background: rgba(255,255,255,0.03);
+    color: var(--text-dim); cursor: pointer; transition: all 0.18s;
+  }
+  .hd-sub-chip.active { background: rgba(20,184,166,0.16); border-color: var(--accent-teal); color: #5eead4; }
+
+  .hd-actions { display: flex; justify-content: center; gap: 10px; margin-bottom: 16px; }
+  .hd-btn {
+    padding: 9px 20px; border-radius: 10px; border: 1px solid var(--border-card);
+    background: rgba(255,255,255,0.05); color: var(--text-dim);
+    font-family: 'Barlow', sans-serif; font-weight: 700; font-size: 13px;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .hd-btn:hover { color: #fff; border-color: rgba(255,255,255,0.22); }
+  .hd-btn.primary {
+    background: linear-gradient(135deg, var(--accent-orange), #ea580c);
+    border-color: transparent; color: #fff;
+    box-shadow: 0 6px 20px rgba(249,115,22,0.3);
+  }
+  .hd-btn.primary:hover { transform: translateY(-1px); filter: brightness(1.08); }
+
+  .hd-foot {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    padding-top: 12px; border-top: 1px solid var(--border);
+    font-size: 11px; color: var(--text-muted);
+  }
+  .hd-foot span { display: inline-flex; align-items: center; gap: 5px; }
+  .hd-foot-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent-green); box-shadow: 0 0 6px var(--accent-green); }
+
+  /* ── TICKER ── */
+  .ticker-wrap {
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 0; overflow: hidden; white-space: nowrap;
+  }
+  .ticker-inner {
+    display: inline-flex; gap: 0; animation: ticker 28s linear infinite;
+  }
+  .ticker-item {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 0 28px; font-size: 12px; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--text-muted); font-weight: 600;
+  }
+  .ticker-dot { color: var(--accent-orange); }
+  @keyframes ticker { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+  /* ── FEATURES ── */
+  .features-section { padding: 80px 56px 110px; max-width: 1280px; margin: 0 auto; }
+  .section-label {
+    display: flex; justify-content: center;
+    margin-bottom: 32px;
+  }
+  .section-pill {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 5px 16px; border-radius: 9999px;
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+    font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--text-muted); font-weight: 600;
+  }
+  .section-pill span { width: 5px; height: 5px; border-radius: 50%; background: var(--accent-orange); }
+  .features-heading {
+    text-align: center; margin-bottom: 72px;
+  }
+  .features-heading h2 {
+    font-family: 'Barlow', sans-serif; font-weight: 900;
+    font-size: clamp(40px, 5.5vw, 68px); line-height: 1.0;
+    text-transform: uppercase; letter-spacing: -0.02em;
+  }
+  .features-heading h2 .orange { color: var(--accent-orange); display: block; }
+  .features-heading p {
+    font-size: 16px; color: var(--text-muted); margin-top: 20px; max-width: 500px;
+    margin-left: auto; margin-right: auto; line-height: 1.7;
+  }
+
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+  }
+  .feat-card {
+    background: var(--bg-card); border: 1px solid var(--border-card);
+    border-radius: 16px; padding: 28px 24px;
+    transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
+    cursor: default; position: relative; overflow: hidden;
+  }
+  .feat-card::before {
+    content: ''; position: absolute; inset: 0; opacity: 0;
+    background: radial-gradient(circle at top left, rgba(255,255,255,0.03) 0%, transparent 60%);
+    transition: opacity 0.3s;
+  }
+  .feat-card:hover { border-color: rgba(255,255,255,0.16); transform: translateY(-4px); box-shadow: 0 12px 40px rgba(0,0,0,0.5); }
+  .feat-card:hover::before { opacity: 1; }
+  .feat-card-icon {
+    width: 42px; height: 42px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 18px;
+  }
+  .feat-card-icon svg { width: 20px; height: 20px; }
+  .feat-card h3 {
+    font-size: 15px; font-weight: 700; color: #fff;
+    margin-bottom: 10px; line-height: 1.3;
+  }
+  .feat-card p { font-size: 13px; color: var(--text-muted); line-height: 1.65; }
+  .feat-card.coming-soon {
+    display: flex; flex-direction: column; align-items: flex-start; justify-content: center;
+    gap: 8px; opacity: 0.5;
+  }
+  .feat-card.coming-soon .cs-label {
+    font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--text-muted); font-weight: 600;
+  }
+  .feat-card.coming-soon .cs-main {
+    font-size: 11px; color: var(--text-muted); font-weight: 600;
+    letter-spacing: 1px; text-transform: uppercase;
+  }
+
+  /* icon colors */
+  .icon-blue { background: rgba(59,130,246,0.12); color: #60a5fa; }
+  .icon-orange { background: rgba(249,115,22,0.12); color: var(--accent-orange); }
+  .icon-teal { background: rgba(20,184,166,0.12); color: var(--accent-teal); }
+  .icon-green { background: rgba(34,197,94,0.12); color: #4ade80; }
+  .icon-purple { background: rgba(139,92,246,0.12); color: #a78bfa; }
+  .icon-yellow { background: rgba(234,179,8,0.12); color: #facc15; }
+  .icon-pink { background: rgba(236,72,153,0.12); color: #f472b6; }
+  .icon-red { background: rgba(239,68,68,0.12); color: #f87171; }
+
+  /* ── ECOSYSTEM SECTION ── */
+  .ecosystem {
+    padding: 100px 56px; position: relative; overflow: hidden;
+    border-top: 1px solid var(--border);
+  }
+  .ecosystem::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    background: radial-gradient(ellipse at 50% 0%, rgba(249,115,22,0.06) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .ecosystem-inner { max-width: 1280px; margin: 0 auto; text-align: center; position: relative; z-index: 1; }
+  .ecosystem-inner h2 {
+    font-family: 'Barlow', sans-serif; font-weight: 900;
+    font-size: clamp(40px, 5.5vw, 72px); text-transform: uppercase;
+    letter-spacing: -0.02em; line-height: 1.0; margin-bottom: 16px;
+  }
+  .ecosystem-inner p {
+    font-size: 17px; color: var(--text-muted); max-width: 560px; margin: 0 auto 36px;
+    line-height: 1.65;
+  }
+
+  /* ── ECOSYSTEM REAL SCREENSHOTS SHOWCASE (#2) ── */
+  .eco-tabs {
+    display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 24px;
+  }
+  .eco-tab {
+    padding: 8px 16px; border-radius: 9999px; border: 1px solid var(--border-card);
+    background: var(--bg-card); color: var(--text-dim);
+    font-family: 'Barlow', sans-serif; font-size: 13px; font-weight: 700;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .eco-tab:hover { color: #fff; border-color: rgba(255,255,255,0.22); }
+  .eco-tab.active {
+    background: #fff; color: #000; border-color: #fff;
+    box-shadow: 0 6px 24px rgba(255,255,255,0.12);
+  }
+  .eco-stage {
+    max-width: 1020px; margin: 0 auto 24px;
+    background: var(--bg-card2); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 16px; overflow: hidden;
+    box-shadow: 0 28px 80px rgba(0,0,0,0.65);
+  }
+  .eco-stage-bar {
+    background: rgba(0,0,0,0.55); padding: 11px 16px;
+    display: flex; align-items: center; gap: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .eco-stage-caption {
+    font-size: 12px; color: var(--text-dim); text-align: left;
+    padding: 12px 18px; border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    background: rgba(0,0,0,0.35);
+  }
+  .eco-zoom-btn {
+    padding: 5px 12px; border-radius: 8px; border: 1px solid var(--border-card);
+    background: rgba(255,255,255,0.05); color: #fff; font-family: 'Barlow', sans-serif;
+    font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.2s;
+  }
+  .eco-zoom-btn:hover { border-color: var(--accent-orange); color: var(--accent-orange); }
+  .eco-stage-img-wrap {
+    position: relative; background: #0d0e12; cursor: zoom-in;
+    aspect-ratio: 1280 / 820; overflow: hidden;
+  }
+  .eco-stage-img {
+    width: 100%; height: 100%; object-fit: cover; object-position: top center;
+    display: block; transition: transform 0.3s ease;
+  }
+  .eco-stage-img-wrap:hover .eco-stage-img { transform: scale(1.015); }
+
+  .eco-thumbs {
+    max-width: 1020px; margin: 0 auto;
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  }
+  .eco-thumb {
+    text-align: left; background: var(--bg-card); border: 1px solid var(--border-card);
+    border-radius: 12px; overflow: hidden; cursor: pointer; transition: all 0.2s;
+    padding: 0; font-family: 'Barlow', sans-serif; color: var(--text-dim);
+  }
+  .eco-thumb:hover { border-color: rgba(255,255,255,0.22); transform: translateY(-2px); }
+  .eco-thumb.active { border-color: var(--accent-orange); box-shadow: 0 0 0 1px var(--accent-orange); color: #fff; }
+  .eco-thumb img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top center; display: block; }
+  .eco-thumb-title { padding: 9px 11px; font-size: 12px; font-weight: 700; }
+
+  /* Screenshot Lightbox */
+  .shot-lightbox {
+    position: fixed; inset: 0; z-index: 950;
+    background: rgba(0,0,0,0.88); backdrop-filter: blur(8px);
+    display: none; align-items: center; justify-content: center; padding: 24px;
+  }
+  .shot-lightbox.open { display: flex; }
+  .shot-lightbox-inner {
+    position: relative; max-width: 1180px; width: 100%;
+    background: var(--bg-card); border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 16px; overflow: hidden;
+  }
+  .shot-lightbox-inner img { width: 100%; max-height: 78vh; object-fit: contain; display: block; background: #0f1115; }
+  .shot-lightbox-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 12px 18px; border-top: 1px solid var(--border); font-size: 13px; color: var(--text-dim);
+  }
+  .shot-lb-close {
+    padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border-card);
+    background: rgba(255,255,255,0.06); color: #fff; cursor: pointer; font-weight: 700;
+  }
+
+  /* ── FAQ SECTION (#7) ── */
+  .faq-section {
+    padding: 96px 56px; border-top: 1px solid var(--border);
+  }
+  .faq-inner { max-width: 860px; margin: 0 auto; }
+  .faq-heading { text-align: center; margin-bottom: 48px; }
+  .faq-heading h2 {
+    font-family: 'Barlow', sans-serif; font-weight: 900;
+    font-size: clamp(34px, 4.8vw, 58px); line-height: 1.02;
+    text-transform: uppercase; letter-spacing: -0.02em;
+  }
+  .faq-heading p { font-size: 16px; color: var(--text-muted); margin-top: 14px; }
+  .faq-list { display: flex; flex-direction: column; gap: 12px; }
+  .faq-item {
+    background: var(--bg-card); border: 1px solid var(--border-card);
+    border-radius: 14px; overflow: hidden; transition: border-color 0.2s;
+  }
+  .faq-item.open { border-color: rgba(249,115,22,0.4); }
+  .faq-q {
+    width: 100%; text-align: left; background: transparent; border: none;
+    padding: 18px 22px; cursor: pointer; color: #fff;
+    font-family: 'Barlow', sans-serif; font-size: 16px; font-weight: 700;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  }
+  .faq-icon {
+    width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0;
+    background: rgba(255,255,255,0.05); border: 1px solid var(--border-card);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; color: var(--accent-orange); transition: transform 0.25s;
+  }
+  .faq-item.open .faq-icon { transform: rotate(45deg); }
+  .faq-a {
+    max-height: 0; overflow: hidden; transition: max-height 0.28s ease;
+    padding: 0 22px; color: var(--text-dim); font-size: 14px; line-height: 1.65;
+  }
+  .faq-item.open .faq-a { max-height: 220px; padding: 0 22px 18px; }
+
+  /* Back to Top button (#9) */
+  .back-to-top {
+    position: fixed; right: 24px; bottom: 24px; z-index: 90;
+    width: 42px; height: 42px; border-radius: 50%;
+    background: var(--bg-card2); border: 1px solid rgba(255,255,255,0.14);
+    color: #fff; font-size: 18px; font-weight: 800; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.5);
+    opacity: 0; pointer-events: none; transform: translateY(10px);
+    transition: opacity 0.25s, transform 0.25s, border-color 0.2s;
+  }
+  .back-to-top.show { opacity: 1; pointer-events: auto; transform: translateY(0); }
+  .back-to-top:hover { border-color: var(--accent-orange); color: var(--accent-orange); }
+  .screens-scroll {
+    display: flex; gap: 20px; overflow: hidden;
+    justify-content: center; align-items: center;
+  }
+  .screen-mock {
+    flex-shrink: 0; width: 260px;
+    background: var(--bg-card2); border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.08);
+    overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+  }
+  .screen-mock:nth-child(1), .screen-mock:nth-child(4) { opacity: 0.45; transform: scale(0.93); }
+  .screen-mock:nth-child(2), .screen-mock:nth-child(3) { opacity: 0.85; }
+  .screen-mock-bar {
+    background: rgba(0,0,0,0.5); padding: 10px 14px;
+    display: flex; align-items: center; gap: 8px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  .screen-dot { width: 8px; height: 8px; border-radius: 50%; }
+  .screen-dot:nth-child(1) { background: #ff5f56; }
+  .screen-dot:nth-child(2) { background: #ffbd2e; }
+  .screen-dot:nth-child(3) { background: #27c93f; }
+  .screen-url {
+    flex: 1; background: rgba(255,255,255,0.06); border-radius: 4px;
+    padding: 3px 10px; font-size: 9px; color: var(--text-muted);
+    display: flex; align-items: center; gap: 5px;
+  }
+  .screen-url::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--accent-teal); flex-shrink: 0; }
+  .screen-body { height: 160px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+  .screen-row { height: 18px; background: rgba(255,255,255,0.04); border-radius: 4px; }
+  .screen-row.tall { height: 60px; }
+  .screen-row.medium { height: 36px; }
+  .screen-row.accent-orange { background: rgba(249,115,22,0.12); }
+  .screen-row.accent-teal { background: rgba(20,184,166,0.12); }
+  .screen-row.accent-green { background: rgba(34,197,94,0.12); }
+  .screen-row.w60 { width: 60%; }
+  .screen-row.w40 { width: 40%; }
+  .screen-row.w75 { width: 75%; }
+
+  /* ── CTA ── */
+  .cta-section {
+    padding: 120px 56px; text-align: center; position: relative;
+    border-top: 1px solid var(--border);
+  }
+  .cta-section h2 {
+    font-family: 'Barlow', sans-serif; font-weight: 900;
+    font-size: clamp(40px, 6vw, 80px); line-height: 0.95;
+    text-transform: uppercase; letter-spacing: -0.02em; margin-bottom: 28px;
+  }
+  .cta-section h2 .dim { color: #2a2a2a; }
+  .cta-section p {
+    font-size: 17px; color: var(--text-muted); max-width: 480px;
+    margin: 0 auto 48px; line-height: 1.65;
+  }
+  .cta-btns { display: flex; gap: 16px; justify-content: center; }
+
+  /* ── FOOTER ── */
+  footer {
+    padding: 40px 56px; border-top: 1px solid var(--border);
+    background: var(--bg);
+  }
+  .footer-inner {
+    max-width: 1280px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 16px; flex-wrap: wrap;
+  }
+  .footer-logo {
+    font-weight: 800; font-size: 18px; text-transform: uppercase;
+    color: #fff; letter-spacing: 0.5px; display: flex; align-items: center; gap: 8px;
+    text-decoration: none;
+  }
+  .footer-logo-icon {
+    width: 26px; height: 26px; background: #4a9eff;
+    border-radius: 6px; display: flex; align-items: center; justify-content: center;
+  }
+  .footer-center {
+    font-size: 12px; color: var(--text-muted); letter-spacing: 0.3px;
+  }
+  .footer-right {
+    display: flex; align-items: center; gap: 12px;
+  }
+  .footer-social {
+    display: flex; align-items: center; gap: 6px;
+    padding: 6px 14px; border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.07);
+    background: rgba(255,255,255,0.03);
+    color: var(--text-muted); font-size: 12px; font-weight: 500;
+    text-decoration: none; transition: all .2s;
+  }
+  .footer-social:hover { border-color: rgba(255,255,255,0.15); color: #fff; }
+  .footer-social svg { width: 13px; height: 13px; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 1100px) {
+    .features-grid { grid-template-columns: repeat(3, 1fr); }
+    .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  }
+  @media (max-width: 900px) {
+    header { padding: 16px 24px; }
+    .nav-links { gap: 20px; }
+    .hero { padding: 120px 24px 70px; }
+    .faq-section { padding: 70px 24px; }
+    .eco-thumbs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .features-section { padding: 60px 24px 80px; }
+    .features-grid { grid-template-columns: repeat(2, 1fr); }
+    .ecosystem { padding: 80px 24px; }
+    .cta-section { padding: 80px 24px; }
+    footer { padding: 32px 24px; }
+    .footer-inner { flex-direction: column; text-align: center; }
+  }
+  @media (max-width: 640px) {
+    .nav-links { display: none; }
+    .features-grid { grid-template-columns: 1fr 1fr; }
+    .hero h1 { font-size: 48px; }
+    .hero-btns { flex-direction: column; align-items: stretch; text-align: center; }
+    .btn-secondary { justify-content: center; }
+    .cta-btns { flex-direction: column; align-items: center; }
+    .screens-scroll { gap: 12px; }
+    .screen-mock:nth-child(1), .screen-mock:nth-child(4) { display: none; }
+  }
+  @media (max-width: 420px) {
+    header, header.scrolled { padding: 12px 16px; }
+    .logo { font-size: 16px; gap: 8px; }
+    .btn-login { padding: 8px 14px; font-size: 12px; }
+    .hero { padding: 98px 16px 56px; }
+    .hero h1 { font-size: 40px; }
+    .hero-stats { gap: 16px; flex-wrap: wrap; }
+    .hero-demo-card { padding: 16px; border-radius: 18px; }
+    .hd-goal-pill { min-width: 0; flex: 1 1 135px; }
+    .features-section, .ecosystem, .faq-section, .cta-section, footer { padding-left: 16px; padding-right: 16px; }
+    .features-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<header>
+  <a href="#" class="logo">
+    <div class="logo-icon">
+      <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="12 2 21 7 21 17 12 22 3 17 3 7"/>
+        <circle cx="12" cy="12" r="4"/>
+      </svg>
+    </div>
+    StudyTrackO
+  </a>
+  <nav class="nav-links">
+    <a href="#features">Features</a>
+    <a href="#ecosystem">Ecosystem</a>
+    <a href="#faq">FAQ</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <a href="login.html" class="btn-login">Start Studying</a>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-glow2"></div>
+  <div class="hero-grid">
+  <div class="hero-content">
+    <div class="hero-badge">
+      <span></span>
+      100% Free Forever
+    </div>
+    <h1>
+      <span class="line-normal">Focus. Track.</span>
+      <span class="line-normal">Achieve.</span>
+      <span class="line-accent">It's StudyTrackO.</span>
+    </h1>
+    <p class="hero-sub">
+      Your all-in-one study dashboard. Pomodoro timers, syllabus tracking, exam countdowns, deep analytics, and more — everything to ace your exams.
+    </p>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="hero-stat-num" data-count="1200" data-suffix="+">1,200<span>+</span></div>
+        <div class="hero-stat-label">Active Users</div>
+      </div>
+      <div class="hero-stat-divider"></div>
+      <div class="hero-stat">
+        <div class="hero-stat-num" data-count="100" data-suffix="%">100<span>%</span></div>
+        <div class="hero-stat-label">Free Forever</div>
+      </div>
+      <div class="hero-stat-divider"></div>
+      <div class="hero-stat">
+        <div class="hero-stat-num" data-count="0" data-suffix="s">0<span>s</span></div>
+        <div class="hero-stat-label">Setup Time</div>
+      </div>
+    </div>
+    <div class="hero-features-list">
+      <span class="hero-tag">Focus Sessions</span>
+      <span class="hero-tag">Daily Goal Tracker</span>
+      <span class="hero-tag">Exam Tracker</span>
+      <span class="hero-tag">Deep Analytics</span>
+      <span class="hero-tag">Task Management</span>
+      <span class="hero-tag">Test Scores</span>
+      <span class="hero-tag">Cloud Sync</span>
+    </div>
+    <div class="hero-btns">
+      <a href="login.html" class="btn-primary">Start Studying</a>
+      <button type="button" id="install-app-btn" class="btn-install hidden">⬇ Install App</button>
+      <a href="#features" class="btn-secondary">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        Explore Features
+      </a>
+    </div>
+  </div>
+
+  <!-- Interactive Hero Preview Card (#1) -->
+  <div class="hero-demo-wrap">
+    <div class="hero-demo-card" aria-label="Interactive StudyTrackO timer preview">
+      <div class="hd-top">
+        <div class="hd-modes" id="hd-modes">
+          <button type="button" class="hd-mode-btn active" data-mode="pomo">Pomodoro</button>
+          <button type="button" class="hd-mode-btn" data-mode="timer">Timer</button>
+          <button type="button" class="hd-mode-btn" data-mode="sw">Stopwatch</button>
+        </div>
+        <div class="hd-goal-pill" title="Live Daily Study Goal Countdown">
+          <div class="hd-goal-head"><span>● DAILY GOAL</span><b id="hd-goal-pct">78%</b></div>
+          <div class="hd-goal-val" id="hd-goal-left">1h 18m 00s left</div>
+          <div class="hd-goal-bar"><div class="hd-goal-fill" id="hd-goal-fill"></div></div>
+        </div>
+      </div>
+
+      <div class="hd-ring-wrap">
+        <svg class="hd-ring-svg" viewBox="0 0 176 176">
+          <circle class="hd-ring-bg" cx="88" cy="88" r="76"/>
+          <circle class="hd-ring-fg" id="hd-ring-fg" cx="88" cy="88" r="76"/>
+        </svg>
+        <div class="hd-clock">
+          <div class="hd-time" id="hd-time">25:00</div>
+          <div class="hd-phase" id="hd-phase">Physics · Focus</div>
+        </div>
+      </div>
+
+      <div class="hd-subjects" id="hd-subjects">
+        <button type="button" class="hd-sub-chip active" data-sub="Physics">Physics</button>
+        <button type="button" class="hd-sub-chip" data-sub="Mathematics">Mathematics</button>
+        <button type="button" class="hd-sub-chip" data-sub="Chemistry">Chemistry</button>
+      </div>
+
+      <div class="hd-actions">
+        <button type="button" class="hd-btn" id="hd-reset-btn">Reset</button>
+        <button type="button" class="hd-btn primary" id="hd-toggle-btn">▶ Try Live Focus</button>
+      </div>
+
+      <div class="hd-foot">
+        <span><span class="hd-foot-dot"></span> Interactive preview · 14d streak 🔥</span>
+        <span>4h 42m / 6h today</span>
+      </div>
+    </div>
+  </div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker-wrap">
+  <div class="ticker-inner">
+    <span class="ticker-item"><span class="ticker-dot">●</span> Pomodoro Timer</span>
+    <span class="ticker-item"><span class="ticker-dot">●</span> Syllabus Tracking</span>
+    <span class="ticker-item"><span class="ticker-dot">●</span> Exam Countdowns</span>
+    <span class="ticker-item"><span class="ticker-dot">●</span> Deep Analytics</span>
+    <span class="ticker-item"><span class="ticker-dot">●</span> Progress Streaks</span>
+    <span class="ticker-item"><span class="ticker-dot">●</span> Cloud Sync</span>
+    <span class="ticker-item"><span class="ticker-dot">●</span> Task Management</span>
+    <span class="ticker-item"><span class="ticker-dot">●</span> Test Scores</span>
+    <span class="ticker-item"><span class="ticker-dot">●</span> Pomodoro Timer</span>
+    <span class="ticker-item"><span class="ticker-dot">●</span> Syllabus Tracking</span>
+    <span class="ticker-item"><span class="ticker-dot">●</span> Exam Countdowns</span>
+    <span class="ticker-item"><span class="ticker-dot">●</span> Deep Analytics</span>
+    <span class="ticker-item"><span class="ticker-dot">●</span> Progress Streaks</span>
+    <span class="ticker-item"><span class="ticker-dot">●</span> Cloud Sync</span>
+    <span class="ticker-item"><span class="ticker-dot">●</span> Task Management</span>
+    <span class="ticker-item"><span class="ticker-dot">●</span> Test Scores</span>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section id="features" class="features-section">
+  <div class="section-label reveal">
+    <div class="section-pill"><span></span> Powerful Capabilities</div>
+  </div>
+  <div class="features-heading reveal reveal-d1">
+    <h2>
+      Everything you need.<br>
+      <span class="orange">Nothing you don't.</span>
+    </h2>
+    <p>A streamlined suite of tools engineered to optimize your learning without the bloat.</p>
+  </div>
+  <div class="features-grid">
+
+    <div class="feat-card">
+      <div class="feat-card-icon icon-blue">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+      </div>
+      <h3>All-in-one Study Dashboard</h3>
+      <p>Everything you need in one place: tasks, focus, syllabus, exams, and analytics.</p>
+    </div>
+
+    <div class="feat-card">
+      <div class="feat-card-icon icon-orange">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      </div>
+      <h3>Focus Sessions</h3>
+      <p>Pomodoro + stopwatch with question tracking, session stats, and complete session history.</p>
+    </div>
+
+    <div class="feat-card">
+      <div class="feat-card-icon icon-teal">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      </div>
+      <h3>Advanced Task Management</h3>
+      <p>Boards, lists, habits, recurring tasks, subtasks, and AI task planning.</p>
+    </div>
+
+    <div class="feat-card">
+      <div class="feat-card-icon icon-green">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+      </div>
+      <h3>Syllabus Tracking</h3>
+      <p>Track subjects, chapters, and topics with built-in spaced repetition functionality.</p>
+    </div>
+
+    <div class="feat-card">
+      <div class="feat-card-icon icon-purple">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      </div>
+      <h3>Exam Manager</h3>
+      <p>Countdowns, mock tests, prep insights, analytics, and D-day prep tracking.</p>
+    </div>
+
+    <div class="feat-card">
+      <div class="feat-card-icon icon-yellow">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      </div>
+      <h3>Robust Analytics</h3>
+      <p>Daily, weekly, monthly insights and detailed subject-wise breakdowns of your study time.</p>
+    </div>
+
+    <div class="feat-card">
+      <div class="feat-card-icon icon-pink">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+      </div>
+      <h3>Progress Streaks</h3>
+      <p>Gamified streak tracking to keep you motivated with daily goals and achievement milestones.</p>
+    </div>
+
+    <div class="feat-card">
+      <div class="feat-card-icon icon-blue">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+      </div>
+      <h3>Cloud Sync</h3>
+      <p>Your study data syncs securely across all your devices in real-time.</p>
+    </div>
+
+    <div class="feat-card">
+      <div class="feat-card-icon icon-red">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+      </div>
+      <h3>Installable PWA</h3>
+      <p>Use like a real app with native notifications and background session tracking.</p>
+    </div>
+
+    <div class="feat-card">
+      <div class="feat-card-icon icon-teal">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      </div>
+      <h3>Test Performance</h3>
+      <p>Record test scores and analyze academic performance with subject-wise breakdowns.</p>
+    </div>
+
+    <div class="feat-card">
+      <div class="feat-card-icon icon-purple">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </div>
+      <h3>Custom Themes</h3>
+      <p>Dark and light modes, multiple accent colors to personalize your study environment.</p>
+    </div>
+
+    <div class="feat-card coming-soon">
+      <div style="color:var(--text-muted);">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      </div>
+      <div class="cs-label">More Features</div>
+      <div class="cs-main">Coming Soon</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ECOSYSTEM -->
+<section id="ecosystem" class="ecosystem">
+  <div class="ecosystem-inner">
+    <div class="section-label reveal" style="margin-bottom:24px;">
+      <div class="section-pill"><span></span> Inside StudyTrackO</div>
+    </div>
+    <h2 class="reveal reveal-d1">Your Complete<br>Study Ecosystem</h2>
+    <p class="reveal reveal-d2">Real screenshots from the app — dashboard widgets, Pomodoro focus + daily goal countdown, visual reports, and exam &amp; test score tracking.</p>
+
+    <div class="eco-tabs" id="eco-tabs">
+      <button type="button" class="eco-tab active" data-shot="dashboard">Dashboard &amp; Widgets</button>
+      <button type="button" class="eco-tab" data-shot="pomodoro">Pomodoro + Daily Goal</button>
+      <button type="button" class="eco-tab" data-shot="report">Reports &amp; Subject Donut</button>
+      <button type="button" class="eco-tab" data-shot="exams">Exams &amp; Test Scores</button>
+    </div>
+
+    <div class="eco-stage">
+      <div class="eco-stage-bar">
+        <div class="screen-dot"></div><div class="screen-dot"></div><div class="screen-dot"></div>
+        <div class="screen-url" id="eco-stage-url">studytracko / dashboard</div>
+      </div>
+      <div class="eco-stage-img-wrap" id="eco-stage-trigger" title="Click to view full-size screenshot">
+        <img class="eco-stage-img" id="eco-stage-img" src="/screenshots/dashboard.png" alt="StudyTrackO Dashboard preview showing study time stats, activity log, tasks, and exam countdown widgets">
+      </div>
+      <div class="eco-stage-caption">
+        <span id="eco-stage-desc">Resizable Study Widgets — Recent Activity (D/W/M), Daily Tasks, Exam Countdowns, and Recent Tests at a glance.</span>
+        <button type="button" class="eco-zoom-btn" id="eco-zoom-btn">⤢ Fullscreen</button>
+      </div>
+    </div>
+
+    <div class="eco-thumbs" id="eco-thumbs">
+      <button type="button" class="eco-thumb active" data-shot="dashboard">
+        <img src="/screenshots/dashboard.png" alt="Dashboard screenshot thumbnail" loading="lazy">
+        <div class="eco-thumb-title">Dashboard Widgets</div>
+      </button>
+      <button type="button" class="eco-thumb" data-shot="pomodoro">
+        <img src="/screenshots/pomodoro.png" alt="Pomodoro screenshot thumbnail" loading="lazy">
+        <div class="eco-thumb-title">Focus &amp; Daily Goal</div>
+      </button>
+      <button type="button" class="eco-thumb" data-shot="report">
+        <img src="/screenshots/report.png" alt="Report screenshot thumbnail" loading="lazy">
+        <div class="eco-thumb-title">Analytics &amp; Donut</div>
+      </button>
+      <button type="button" class="eco-thumb" data-shot="exams">
+        <img src="/screenshots/exams.png" alt="Exams and Test Scores screenshot thumbnail" loading="lazy">
+        <div class="eco-thumb-title">Exams &amp; Tests</div>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ (#7) -->
+<section id="faq" class="faq-section">
+  <div class="faq-inner">
+    <div class="section-label reveal">
+      <div class="section-pill"><span></span> Got Questions?</div>
+    </div>
+    <div class="faq-heading reveal reveal-d1">
+      <h2>Frequently Asked Questions</h2>
+      <p>Everything you need to know about studying with StudyTrackO.</p>
+    </div>
+    <div class="faq-list" id="faq-list">
+      <div class="faq-item open">
+        <button type="button" class="faq-q" aria-expanded="true">Is StudyTrackO really 100% free?<span class="faq-icon">+</span></button>
+        <div class="faq-a">Yes. Pomodoro, Countdown Timer, Stopwatch, Daily Goal countdowns, Exam Tracking, Study Tasks, Test Scores, Analytics, and real-time Cloud Sync are all free with Google Sign-In — no subscriptions or paywalls.</div>
+      </div>
+      <div class="faq-item">
+        <button type="button" class="faq-q" aria-expanded="false">Does my timer stay accurate if I switch tabs or devices?<span class="faq-icon">+</span></button>
+        <div class="faq-a">Yes. Active sessions track elapsed wall-clock time and sync to our cloud servers, so switching browser tabs won't slow down your timer — and opening StudyTrackO on another device lets you resume smoothly right where you left off.</div>
+      </div>
+      <div class="faq-item">
+        <button type="button" class="faq-q" aria-expanded="false">How do account sync and cross-device sync work?<span class="faq-icon">+</span></button>
+        <div class="faq-a">Every time you sign in with Google, your StudyTrackO account syncs your study logs, subjects, tasks, exams, test scores, settings, and even active running sessions in real time across our cloud servers. Switch seamlessly between your laptop, tablet, and phone without losing progress.</div>
+      </div>
+      <div class="faq-item">
+        <button type="button" class="faq-q" aria-expanded="false">What is the Night-Owl reset hour?<span class="faq-icon">+</span></button>
+        <div class="faq-a">If you study after midnight (for example until 2:00 AM), you can configure your day cutoff between Midnight and 6:00 AM in Settings so late-night study sessions still count toward today's daily goal and streak.</div>
+      </div>
+      <div class="faq-item">
+        <button type="button" class="faq-q" aria-expanded="false">How does the top-right Daily Goal tracker work?<span class="faq-icon">+</span></button>
+        <div class="faq-a">Set your daily target hours in Settings. Pomodoro, Timer, and Stopwatch pages show a compact live tracker on the top right counting down the exact time left to hit today's goal as you study.</div>
+      </div>
+      <div class="faq-item">
+        <button type="button" class="faq-q" aria-expanded="false">Can I install StudyTrackO as an app on mobile or desktop?<span class="faq-icon">+</span></button>
+        <div class="faq-a">Yes. StudyTrackO is an installable Progressive Web App (PWA). Click "Install App" when available in Chrome/Edge or use your browser's "Add to Home Screen" menu on iOS and Android.</div>
+      </div>
+      <div class="faq-item">
+        <button type="button" class="faq-q" aria-expanded="false">Can I export or back up my study logs?<span class="faq-icon">+</span></button>
+        <div class="faq-a">Yes. You can export and import a complete JSON backup of your study logs, subjects, tasks, exams, test scores, and settings anytime right from Settings.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <h2>
+    Start Studying<br>
+    <span class="dim">Smarter Today.</span>
+  </h2>
+  <p>Join students who've taken control of their study time. Free forever, no credit card needed.</p>
+  <div class="cta-btns">
+    <a href="login.html" class="btn-primary">Start Studying — It's Free</a>
+    <button type="button" id="cta-install-btn" class="btn-install hidden">⬇ Install App</button>
+    <a href="#features" class="btn-secondary">Explore Features</a>
+  </div>
+</section>
+
+<!-- Screenshot Lightbox Modal -->
+<div class="shot-lightbox" id="shot-lightbox" role="dialog" aria-modal="true" aria-label="App screenshot viewer">
+  <div class="shot-lightbox-inner">
+    <img id="shot-lightbox-img" src="/screenshots/dashboard.png" alt="Expanded StudyTrackO screenshot">
+    <div class="shot-lightbox-bar">
+      <span id="shot-lightbox-cap">Dashboard</span>
+      <button type="button" class="shot-lb-close" id="shot-lb-close">✕ Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Back to top (#9) -->
+<button type="button" class="back-to-top" id="back-to-top" aria-label="Back to top" title="Back to top">↑</button>
+
+<!-- FOOTER -->
+<footer id="contact">
+  <div class="footer-inner">
+    <a href="#" class="footer-logo">
+      <div class="footer-logo-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="12 2 21 7 21 17 12 22 3 17 3 7"/>
+          <circle cx="12" cy="12" r="4"/>
+        </svg>
+      </div>
+      StudyTrackO
+    </a>
+    <div class="footer-center">
+      Made by <strong style="color:var(--text);">Daksh Jain</strong> &nbsp;·&nbsp; © 2026 StudyTrackO
+    </div>
+    <div class="footer-right">
+      <a class="footer-social" href="https://reddit.com/user/cyber-shadow06" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0zm5.01 4.744c.688 0 1.25.561 1.25 1.249a1.25 1.25 0 0 1-2.498.056l-2.597-.547-.8 3.747c1.824.07 3.48.632 4.674 1.488.308-.309.73-.491 1.207-.491.968 0 1.754.786 1.754 1.754 0 .716-.435 1.333-1.01 1.614a3.111 3.111 0 0 1 .042.52c0 2.694-3.13 4.87-7.004 4.87-3.874 0-7.004-2.176-7.004-4.87 0-.183.015-.366.043-.534A1.748 1.748 0 0 1 4.028 12c0-.968.786-1.754 1.754-1.754.463 0 .898.196 1.207.49 1.207-.883 2.878-1.43 4.744-1.487l.885-4.182a.342.342 0 0 1 .14-.197.35.35 0 0 1 .238-.042l2.906.617a1.214 1.214 0 0 1 1.108-.701zM9.25 12C8.561 12 8 12.562 8 13.25c0 .687.561 1.248 1.25 1.248.687 0 1.248-.561 1.248-1.249 0-.688-.561-1.249-1.249-1.249zm5.5 0c-.687 0-1.248.561-1.248 1.25 0 .687.561 1.248 1.249 1.248.688 0 1.249-.561 1.249-1.249 0-.687-.562-1.249-1.25-1.249zm-5.466 3.99a.327.327 0 0 0-.231.094.33.33 0 0 0 0 .463c.842.842 2.484.913 2.961.913.477 0 2.105-.056 2.961-.913a.361.361 0 0 0 .029-.463.33.33 0 0 0-.464 0c-.547.533-1.684.73-2.512.73-.828 0-1.979-.196-2.512-.73a.326.326 0 0 0-.232-.095z"/></svg>
+        u/cyber-shadow06
+      </a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Smooth scroll (also fixes href="#" logo click error)
+  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function(e) {
+      const href = this.getAttribute('href');
+      e.preventDefault();
+      if (!href || href === '#') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      const target = document.querySelector(href);
+      if (target) target.scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+
+  // Nav shrink + Back-to-top (#9)
+  const header = document.querySelector('header');
+  const backTopBtn = document.getElementById('back-to-top');
+  window.addEventListener('scroll', () => {
+    const y = window.scrollY;
+    header.classList.toggle('scrolled', y > 60);
+    if (backTopBtn) backTopBtn.classList.toggle('show', y > 480);
+  }, { passive: true });
+  if (backTopBtn) {
+    backTopBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  }
+
+  // Scroll reveal
+  const revealEls = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+  }, { threshold: 0.12 });
+  revealEls.forEach(el => observer.observe(el));
+
+  // Animated Hero Stat Counters (#9)
+  (function initHeroCounters() {
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.querySelectorAll('.hero-stat-num[data-count]').forEach(el => {
+      const target = Number(el.dataset.count) || 0;
+      const suffix = el.dataset.suffix || '';
+      if (reduced || target === 0) return;
+      const start = performance.now();
+      const dur = 900;
+      function step(now) {
+        const p = Math.min(1, (now - start) / dur);
+        const eased = 1 - Math.pow(1 - p, 3);
+        const val = Math.round(target * eased).toLocaleString();
+        el.textContent = val;
+        const suffixSpan = document.createElement('span');
+        suffixSpan.textContent = suffix;
+        el.appendChild(suffixSpan);
+        if (p < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    });
+  })();
+
+  // PWA Install Prompt (#9)
+  (function initInstallPrompt() {
+    let deferredPrompt = null;
+    const btns = ['install-app-btn', 'cta-install-btn'].map(id => document.getElementById(id)).filter(Boolean);
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      deferredPrompt = e;
+      btns.forEach(b => b.classList.remove('hidden'));
+    });
+    btns.forEach(btn => {
+      btn.addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice.catch(() => {});
+        deferredPrompt = null;
+        btns.forEach(b => b.classList.add('hidden'));
+      });
+    });
+    window.addEventListener('appinstalled', () => {
+      deferredPrompt = null;
+      btns.forEach(b => b.classList.add('hidden'));
+    });
+  })();
+
+  // Interactive Hero Preview Card (#1)
+  (function initHeroDemo() {
+    const RING_CIRC = 477.5;
+    const MODES = {
+      pomo:  { total: 25 * 60, left: 25 * 60, label: 'Focus', color: '#f97316', isCountUp: false },
+      timer: { total: 45 * 60, left: 45 * 60, label: 'Countdown', color: '#22c55e', isCountUp: false },
+      sw:    { total: 60 * 60, left: 0,       label: 'Stopwatch', color: '#14b8a6', isCountUp: true }
+    };
+    let mode = 'pomo';
+    let subject = 'Physics';
+    let running = false;
+    let tickId = null;
+    let curSec = MODES.pomo.left;
+    let goalLeftSec = 4680; // 1h 18m 00s left out of 6h (78% done)
+    const goalTotalSec = 6 * 3600;
+
+    const timeEl = document.getElementById('hd-time');
+    const phaseEl = document.getElementById('hd-phase');
+    const ringEl = document.getElementById('hd-ring-fg');
+    const goalLeftEl = document.getElementById('hd-goal-left');
+    const goalPctEl = document.getElementById('hd-goal-pct');
+    const goalFillEl = document.getElementById('hd-goal-fill');
+    const toggleBtn = document.getElementById('hd-toggle-btn');
+
+    function fmtClock(sec, showHrs) {
+      const s = Math.max(0, Math.floor(sec));
+      const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), rem = s % 60;
+      if (showHrs || h > 0) return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(rem).padStart(2,'0')}`;
+      return `${String(m).padStart(2,'0')}:${String(rem).padStart(2,'0')}`;
+    }
+
+    function fmtGoalLeft(sec) {
+      const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), rem = sec % 60;
+      return `${h}h ${String(m).padStart(2,'0')}m ${String(rem).padStart(2,'0')}s left`;
+    }
+
+    function render() {
+      const cfg = MODES[mode];
+      timeEl.textContent = fmtClock(curSec, mode === 'sw');
+      phaseEl.textContent = `${subject} · ${cfg.label}`;
+      ringEl.style.stroke = cfg.color;
+      const ratio = cfg.isCountUp ? Math.min(1, (curSec % 60) / 60) : (curSec / cfg.total);
+      ringEl.style.strokeDashoffset = String(RING_CIRC * (1 - ratio));
+
+      goalLeftEl.textContent = fmtGoalLeft(goalLeftSec);
+      const pct = Math.min(99, Math.round(((goalTotalSec - goalLeftSec) / goalTotalSec) * 100));
+      goalPctEl.textContent = `${pct}%`;
+      goalFillEl.style.width = `${((goalTotalSec - goalLeftSec) / goalTotalSec * 100).toFixed(2)}%`;
+    }
+
+    function stop() {
+      clearInterval(tickId);
+      running = false;
+      toggleBtn.textContent = '▶ Try Live Focus';
+    }
+
+    toggleBtn.addEventListener('click', () => {
+      if (running) { stop(); return; }
+      running = true;
+      toggleBtn.textContent = '❚❚ Pause Focus';
+      tickId = setInterval(() => {
+        if (MODES[mode].isCountUp) {
+          curSec++;
+        } else {
+          curSec = Math.max(0, curSec - 1);
+          if (curSec === 0) stop();
+        }
+        if (goalLeftSec > 0) goalLeftSec--;
+        render();
+      }, 1000);
+    });
+
+    document.getElementById('hd-reset-btn').addEventListener('click', () => {
+      stop();
+      curSec = MODES[mode].left;
+      goalLeftSec = 4680;
+      render();
+    });
+
+    document.querySelectorAll('#hd-modes .hd-mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        stop();
+        mode = btn.dataset.mode;
+        curSec = MODES[mode].left;
+        document.querySelectorAll('#hd-modes .hd-mode-btn').forEach(b => b.classList.toggle('active', b === btn));
+        render();
+      });
+    });
+
+    document.querySelectorAll('#hd-subjects .hd-sub-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        subject = chip.dataset.sub;
+        document.querySelectorAll('#hd-subjects .hd-sub-chip').forEach(c => c.classList.toggle('active', c === chip));
+        render();
+      });
+    });
+
+    render();
+  })();
+
+  // Real Screen Showcase & Lightbox (#2)
+  (function initEcosystemShowcase() {
+    const SHOTS = {
+      dashboard: {
+        src: '/screenshots/dashboard.png',
+        url: 'studytracko / dashboard',
+        alt: 'StudyTrackO Dashboard showing Today hours, Week stats, Streak, Recent Activity, Tasks, Exam Countdowns, and Recent Tests widgets',
+        desc: 'Resizable Study Widgets — Recent Activity (D/W/M), Daily Tasks, Exam Countdowns, and Recent Tests at a glance.'
+      },
+      pomodoro: {
+        src: '/screenshots/pomodoro.png',
+        url: 'studytracko / pomodoro',
+        alt: 'StudyTrackO Pomodoro timer with subject tags, focus ring, and top-right daily study goal countdown tracker',
+        desc: 'Pomodoro, Timer & Stopwatch with subject tagging, inline tasks, and live top-right Daily Goal Countdown.'
+      },
+      report: {
+        src: '/screenshots/report.png',
+        url: 'studytracko / report',
+        alt: 'StudyTrackO Reports view with weekly study bars, subject breakdown, monthly summary, and interactive subject donut chart',
+        desc: 'Weekly study bars, subject breakdowns, monthly totals, and interactive Time-by-Subject donut charts.'
+      },
+      exams: {
+        src: '/screenshots/exams.png',
+        url: 'studytracko / exams-and-tests',
+        alt: 'StudyTrackO Exam Countdowns and Mock Test score tracking with subject-wise marks',
+        desc: 'Track upcoming exam deadlines with live countdowns alongside detailed mock test & subject-wise marks.'
+      }
+    };
+
+    const img = document.getElementById('eco-stage-img');
+    const urlEl = document.getElementById('eco-stage-url');
+    const descEl = document.getElementById('eco-stage-desc');
+    const lb = document.getElementById('shot-lightbox');
+    const lbImg = document.getElementById('shot-lightbox-img');
+    const lbCap = document.getElementById('shot-lightbox-cap');
+    let activeKey = 'dashboard';
+
+    function selectShot(key) {
+      const s = SHOTS[key];
+      if (!s) return;
+      activeKey = key;
+      img.src = s.src;
+      img.alt = s.alt;
+      urlEl.textContent = s.url;
+      descEl.textContent = s.desc;
+      document.querySelectorAll('#eco-tabs .eco-tab, #eco-thumbs .eco-thumb').forEach(el => {
+        el.classList.toggle('active', el.dataset.shot === key);
+      });
+    }
+
+    document.querySelectorAll('#eco-tabs .eco-tab, #eco-thumbs .eco-thumb').forEach(el => {
+      el.addEventListener('click', () => selectShot(el.dataset.shot));
+    });
+
+    function openLightbox() {
+      const s = SHOTS[activeKey];
+      if (!s) return;
+      lbImg.src = s.src;
+      lbImg.alt = s.alt;
+      lbCap.textContent = s.desc;
+      lb.classList.add('open');
+    }
+
+    document.getElementById('eco-stage-trigger').addEventListener('click', openLightbox);
+    document.getElementById('eco-zoom-btn').addEventListener('click', openLightbox);
+    document.getElementById('shot-lb-close').addEventListener('click', () => lb.classList.remove('open'));
+    lb.addEventListener('click', e => { if (e.target === lb) lb.classList.remove('open'); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') lb.classList.remove('open'); });
+  })();
+
+  // FAQ Accordion (#7)
+  document.querySelectorAll('#faq-list .faq-q').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const item = btn.closest('.faq-item');
+      const isOpen = item.classList.contains('open');
+      document.querySelectorAll('#faq-list .faq-item').forEach(it => {
+        it.classList.remove('open');
+        it.querySelector('.faq-q')?.setAttribute('aria-expanded', 'false');
+      });
+      if (!isOpen) {
+        item.classList.add('open');
+        btn.setAttribute('aria-expanded', 'true');
+      }
+    });
+  });
+</script>
+</body>
+</html>

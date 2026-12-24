@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudyTrackO — Sign In</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234a9eff'/%3E%3Cpolygon points='16,3 28,9.5 28,22.5 16,29 4,22.5 4,9.5' fill='none' stroke='white' stroke-width='2' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='16' r='5' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="StudyTrackO">
+<meta name="theme-color" content="#0d1526">
+<link rel="manifest" href="/manifest.json">
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    });
+  }
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep:    #050505;
+    --bg-panel:   #0f0f10;
+    --bg-sidebar: #111113;
+    --bg-item:    #161618;
+    --accent:     #14b8a6;
+    --accent2:    #f97316;
+    --accent-glow: rgba(20,184,166,0.15);
+    --text-primary: #f0f0f0;
+    --text-muted:   #6b7280;
+    --border:     rgba(255,255,255,0.07);
+    --danger:     #ef4444;
+  }
+
+  *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    min-height: 100vh;
+    background: var(--bg-deep);
+    font-family: 'Barlow', sans-serif;
+    color: var(--text-primary);
+    display: flex;
+    overflow: hidden;
+  }
+  body::after {
+    content: ''; position: fixed; inset: 0; z-index: 9999;
+    pointer-events: none; opacity: 0.025;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 150px 150px;
+  }
+
+  /* ── LEFT PANEL ── */
+  .left {
+    flex: 1;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 60px 64px;
+    overflow: hidden;
+  }
+
+  /* Animated background blobs */
+  .blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(90px);
+    opacity: .13;
+    animation: drift 12s ease-in-out infinite alternate;
+  }
+  .blob-1 { width:420px; height:420px; background:#f97316; top:-100px; left:-80px; animation-delay:0s; }
+  .blob-2 { width:300px; height:300px; background:#14b8a6; bottom:-60px; left:160px; animation-delay:-4s; }
+  .blob-3 { width:200px; height:200px; background:#f97316; top:40%; right:-40px; animation-delay:-8s; opacity:.06; }
+
+  @keyframes drift {
+    0%   { transform: translate(0,0) scale(1); }
+    100% { transform: translate(30px, 20px) scale(1.06); }
+  }
+
+  /* Grid pattern overlay */
+  .grid-overlay {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(20,184,166,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(20,184,166,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+  }
+
+  .left-content { position: relative; z-index: 1; }
+
+  .brand {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 56px;
+  }
+  .brand-icon {
+    width: 42px; height: 42px; border-radius: 12px;
+    background: #4a9eff;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 20px rgba(74,158,255,0.35);
+  }
+  .brand-icon svg { width: 22px; height: 22px; fill: #fff; }
+  .brand-name {
+    font-family: 'Barlow', sans-serif; font-weight: 900;
+    font-size: 20px; letter-spacing: 2px; color: var(--text-primary);
+  }
+
+  .hero-headline {
+    font-family: 'Barlow', sans-serif; font-weight: 900;
+    font-size: clamp(32px, 4vw, 52px);
+    line-height: 1.05; letter-spacing: -1px;
+    text-transform: uppercase;
+    color: var(--text-primary);
+    margin-bottom: 20px;
+  }
+  .hero-headline span {
+    color: var(--accent2);
+    -webkit-text-fill-color: var(--accent2);
+  }
+
+  .hero-sub {
+    font-size: 15px; color: var(--text-muted); line-height: 1.7;
+    max-width: 400px; margin-bottom: 48px;
+  }
+
+  .feature-list { display: flex; flex-direction: column; gap: 14px; }
+  .feature-item {
+    display: flex; align-items: center; gap: 12px;
+    font-size: 13px; color: var(--text-muted);
+  }
+  .feature-dot {
+    width: 28px; height: 28px; border-radius: 8px; flex-shrink: 0;
+    background: var(--bg-item); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .feature-dot svg { width: 14px; height: 14px; color: var(--accent); }
+
+  /* ── RIGHT PANEL (form card) ── */
+  .right {
+    width: min(480px, 100%);
+    flex-shrink: 0;
+    background: var(--bg-panel);
+    border-left: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    padding: 48px 40px;
+    position: relative;
+  }
+  .right::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, #4a9eff, var(--accent2), #4a9eff);
+    background-size: 200% 100%;
+    animation: shimmer 3s linear infinite;
+  }
+  @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+  .form-card { width: 100%; max-width: 380px; }
+
+  .form-heading {
+    font-family: 'Barlow', sans-serif; font-weight: 900;
+    font-size: 28px; letter-spacing: .5px; margin-bottom: 8px;
+  }
+  .form-sub { font-size: 14px; color: var(--text-muted); margin-bottom: 28px; line-height: 1.6; }
+
+  @keyframes fadeIn { from { opacity:0; transform:translateY(-4px); } to { opacity:1; transform:translateY(0); } }
+
+  /* Google sign-in button */
+  .social-btns { display: flex; gap: 10px; }
+  .social-btn {
+    flex: 1; padding: 13px 16px; border-radius: 11px;
+    border: 1px solid rgba(255,255,255,0.12); background: var(--bg-item);
+    cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px;
+    font-family: 'Barlow', sans-serif; font-size: 14px; font-weight: 700;
+    color: var(--text-primary); transition: all .2s; letter-spacing: 0.2px;
+  }
+  .social-btn:hover { border-color: rgba(74,158,255,0.5); color: #fff; background: rgba(74,158,255,0.1); transform: translateY(-1px); box-shadow: 0 6px 24px rgba(74,158,255,0.16); }
+  .social-btn:active { transform: translateY(0); }
+  .social-btn.loading { pointer-events: none; opacity: .7; }
+  .social-btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+  .auth-error {
+    font-size: 12px; color: var(--danger); margin-top: 12px; line-height: 1.5;
+    display: none; animation: fadeIn .2s ease;
+  }
+  .auth-error.show { display: block; }
+
+  /* Success state */
+  .success-state {
+    display: none; flex-direction: column; align-items: center;
+    text-align: center; padding: 20px 0; animation: fadeIn .4s ease;
+  }
+  .success-state.show { display: flex; }
+  .success-ring {
+    width: 64px; height: 64px; border-radius: 50%;
+    background: rgba(20,184,166,0.12); border: 2px solid var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 16px; font-size: 26px;
+    box-shadow: 0 0 20px rgba(20,184,166,0.2);
+  }
+  .success-title { font-family: 'Barlow', sans-serif; font-size: 18px; font-weight: 900; margin-bottom: 6px; }
+  .success-msg { font-size: 13px; color: var(--text-muted); line-height: 1.6; }
+
+  @media (max-height: 700px) {
+    body { overflow-y: auto; }
+    .left { overflow-y: auto; }
+  }
+
+  /* ── Responsive Tablet / Mobile ── */
+  @media (max-width: 1060px) {
+    .left { padding: 40px 36px; }
+    .right { width: min(420px, 100%); padding: 36px 28px; }
+  }
+
+  @media (max-width: 900px) {
+    body { flex-direction: column; overflow-y: auto; overflow-x: hidden; }
+
+    /* Hide left branding panel */
+    .left { display: none; }
+
+    /* Right panel takes full screen */
+    .right {
+      width: 100%;
+      border-left: none;
+      min-height: 100vh;
+      padding: 0;
+      background: var(--bg-deep);
+      align-items: center;
+      justify-content: flex-start;
+    }
+
+    .form-card {
+      width: 100%;
+      max-width: 440px;
+      margin: 0 auto;
+      padding: 0 24px 40px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Mobile top brand bar */
+    .form-card::before {
+      content: '';
+      display: block;
+    }
+
+    /* Add a top header with logo on mobile */
+    .mob-login-header {
+      display: flex !important;
+      align-items: center; justify-content: center; gap: 10px;
+      padding: 36px 24px 28px;
+      flex-direction: column;
+    }
+    .mob-login-logo {
+      width: 52px; height: 52px; border-radius: 14px;
+      background: #4a9eff;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 24px rgba(74,158,255,0.3);
+      margin-bottom: 4px;
+    }
+    .mob-login-logo svg { width: 28px; height: 28px; fill: #fff; }
+    .mob-login-title {
+      font-family: 'Barlow', sans-serif; font-weight: 900;
+      font-size: 22px; letter-spacing: 2px; color: var(--text-primary);
+    }
+    .mob-login-sub {
+      font-size: 13px; color: var(--text-muted); text-align: center;
+      margin-top: 2px;
+    }
+
+    /* Form headings smaller */
+    .form-heading { font-size: 24px; }
+    .form-sub { font-size: 13px; margin-bottom: 22px; }
+
+    /* Social button full width */
+    .social-btns { flex-direction: column; }
+    .social-btn { width: 100% !important; padding: 14px; font-size: 15px; }
+
+    /* Success state */
+    .success-state { padding: 40px 0; }
+    .success-ring { width: 72px; height: 72px; font-size: 30px; }
+    .success-title { font-size: 20px; }
+  }
+
+  /* Hide mobile header on desktop */
+  .mob-login-header { display: none; }
+
+  /* ── Mobile credits ── */
+  .mob-credits {
+    display: none;
+    margin-top: 32px; padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+  .mob-credits-inner {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    background: rgba(255,255,255,0.03); border: 1px solid rgba(74,158,255,0.12);
+    border-radius: 12px; padding: 14px 16px;
+  }
+  .mob-credits-regards {
+    font-size: 9px; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--text-muted); margin-bottom: 2px;
+  }
+  .mob-credits-name {
+    font-family: 'Barlow', sans-serif; font-weight: 900;
+    font-size: 16px; color: var(--text-primary); margin-bottom: 6px;
+  }
+  .mob-credits-reddit {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 7px 12px; border-radius: 6px;
+    border: 1px solid rgba(74,158,255,0.15); background: rgba(74,158,255,0.06);
+    color: var(--text-muted); font-size: 11px; text-decoration: none;
+  }
+  .mob-credits-right {
+    font-size: 10px; color: var(--text-muted); text-align: right;
+    letter-spacing: .5px; line-height: 1.8;
+  }
+  .mob-credits-right strong { color: var(--accent2); }
+
+  @media (max-width: 900px) {
+    .mob-credits { display: block; }
+  }
+
+  /* ── Credits card ── */
+  .credits-card {
+    position: relative; z-index: 1;
+    margin-top: auto; padding-top: 40px;
+  }
+  .credits-inner {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(74,158,255,0.12);
+    border-radius: 14px;
+    padding: 18px 20px;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 16px; flex-wrap: wrap;
+    backdrop-filter: blur(6px);
+  }
+  .credits-left { display: flex; flex-direction: column; gap: 3px; }
+  .credits-regards {
+    font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--text-muted); font-weight: 500;
+  }
+  .credits-name {
+    font-family: 'Barlow', sans-serif; font-size: 20px; font-weight: 900;
+    color: var(--text-primary); letter-spacing: .5px;
+  }
+  .credits-socials { display: flex; gap: 8px; margin-top: 6px; }
+  .credits-social-btn {
+    display: flex; align-items: center; gap: 6px;
+    padding: 5px 12px; border-radius: 8px;
+    border: 1px solid rgba(74,158,255,0.15);
+    background: rgba(74,158,255,0.06);
+    color: var(--text-muted); font-size: 11px; font-weight: 500;
+    text-decoration: none; transition: all .2s; cursor: pointer;
+    letter-spacing: .3px;
+  }
+  .credits-social-btn:hover {
+    border-color: var(--accent); color: var(--accent);
+    background: rgba(74,158,255,0.12);
+  }
+  .credits-social-btn svg { width: 13px; height: 13px; flex-shrink: 0; }
+  .credits-right {
+    font-size: 10px; color: var(--text-muted); letter-spacing: 1px;
+    text-transform: uppercase; text-align: right; line-height: 1.8;
+  }
+  .credits-right span { color: var(--accent2); font-weight: 700; }
+</style>
+</head>
+<body>
+
+<!-- LEFT: Branding + features -->
+<div class="left">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+  <div class="grid-overlay"></div>
+
+  <div class="left-content">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><polygon points="12,2 21,7 21,17 12,22 3,17 3,7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+      </div>
+      <span class="brand-name">STUDYTRACKO</span>
+    </div>
+
+    <div class="hero-headline">
+      Study smarter.<br>Track <span>every hour.</span>
+    </div>
+    <p class="hero-sub">
+      Your personal study dashboard — Pomodoro, timers, subject tracking, and deep analytics all in one place.
+    </p>
+
+    <div class="feature-list">
+      <div class="feature-item">
+        <div class="feature-dot">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+        </div>
+        Pomodoro, Timer &amp; Stopwatch with subject tagging.
+      </div>
+      <div class="feature-item">
+        <div class="feature-dot">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        </div>
+        Detailed reports with pie charts and weekly breakdowns
+      </div>
+      <div class="feature-item">
+        <div class="feature-dot">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        </div>
+        Full session log with history and manual entry
+      </div>
+      <div class="feature-item">
+        <div class="feature-dot">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        </div>
+        Customizable themes, accent colors and focus goals
+      </div>
+    </div>
+
+    <!-- Credits -->
+    <div class="credits-card">
+      <div class="credits-inner">
+        <div class="credits-left">
+          <span class="credits-regards">Regards,</span>
+          <div class="credits-name">Daksh Jain</div>
+          <div class="credits-socials">
+            <a class="credits-social-btn" href="https://reddit.com/user/cyber-shadow06" target="_blank" rel="noopener noreferrer">
+              <!-- Reddit icon -->
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0zm5.01 4.744c.688 0 1.25.561 1.25 1.249a1.25 1.25 0 0 1-2.498.056l-2.597-.547-.8 3.747c1.824.07 3.48.632 4.674 1.488.308-.309.73-.491 1.207-.491.968 0 1.754.786 1.754 1.754 0 .716-.435 1.333-1.01 1.614a3.111 3.111 0 0 1 .042.52c0 2.694-3.13 4.87-7.004 4.87-3.874 0-7.004-2.176-7.004-4.87 0-.183.015-.366.043-.534A1.748 1.748 0 0 1 4.028 12c0-.968.786-1.754 1.754-1.754.463 0 .898.196 1.207.49 1.207-.883 2.878-1.43 4.744-1.487l.885-4.182a.342.342 0 0 1 .14-.197.35.35 0 0 1 .238-.042l2.906.617a1.214 1.214 0 0 1 1.108-.701zM9.25 12C8.561 12 8 12.562 8 13.25c0 .687.561 1.248 1.25 1.248.687 0 1.248-.561 1.248-1.249 0-.688-.561-1.249-1.249-1.249zm5.5 0c-.687 0-1.248.561-1.248 1.25 0 .687.561 1.248 1.249 1.248.688 0 1.249-.561 1.249-1.249 0-.687-.562-1.249-1.25-1.249zm-5.466 3.99a.327.327 0 0 0-.231.094.33.33 0 0 0 0 .463c.842.842 2.484.913 2.961.913.477 0 2.105-.056 2.961-.913a.361.361 0 0 0 .029-.463.33.33 0 0 0-.464 0c-.547.533-1.684.73-2.512.73-.828 0-1.979-.196-2.512-.73a.326.326 0 0 0-.232-.095z"/></svg>
+              u/cyber-shadow06
+            </a>
+          </div>
+        </div>
+        <div class="credits-right">
+          Powered by<br>
+          <span>StudyTrackO</span><br>
+          © 2026
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+<div class="right">
+  <div class="form-card">
+
+    <!-- Mobile only: logo header -->
+    <div class="mob-login-header">
+      <div class="mob-login-logo">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><polygon points="12,2 21,7 21,17 12,22 3,17 3,7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+      </div>
+      <div class="mob-login-title">STUDYTRACKO</div>
+      <div class="mob-login-sub">Track every study session</div>
+    </div>
+
+    <!-- ── GOOGLE SIGN IN ── -->
+    <div id="form-login">
+      <div class="form-heading" id="login-heading">Welcome to StudyTrackO</div>
+      <p class="form-sub" id="login-sub">Sign in with your Google account to track your study sessions and sync across all your devices.</p>
+
+      <div class="social-btns">
+        <button class="social-btn" id="google-btn" type="button" onclick="window.fbGoogle()" style="width:100%;">
+          <svg viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+          <span id="google-btn-text">Continue with Google</span>
+        </button>
+      </div>
+      <div class="auth-error" id="auth-error"></div>
+    </div>
+
+    <!-- ── SUCCESS STATE ── -->
+    <div class="success-state" id="success-state">
+      <div class="success-ring">✓</div>
+      <div class="success-title" id="success-title">You're in!</div>
+      <p class="success-msg" id="success-msg">Redirecting to your dashboard…</p>
+    </div>
+
+    <!-- Mobile only credits -->
+    <div class="mob-credits">
+      <div class="mob-credits-inner">
+        <div>
+          <div class="mob-credits-regards">Regards,</div>
+          <div class="mob-credits-name">Daksh Jain</div>
+          <a class="mob-credits-reddit" href="https://reddit.com/user/cyber-shadow06" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="12" height="12"><path d="M12 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0zm5.01 4.744c.688 0 1.25.561 1.25 1.249a1.25 1.25 0 0 1-2.498.056l-2.597-.547-.8 3.747c1.824.07 3.48.632 4.674 1.488.308-.309.73-.491 1.207-.491.968 0 1.754.786 1.754 1.754 0 .716-.435 1.333-1.01 1.614a3.111 3.111 0 0 1 .042.52c0 2.694-3.13 4.87-7.004 4.87-3.874 0-7.004-2.176-7.004-4.87 0-.183.015-.366.043-.534A1.748 1.748 0 0 1 4.028 12c0-.968.786-1.754 1.754-1.754.463 0 .898.196 1.207.49 1.207-.883 2.878-1.43 4.744-1.487l.885-4.182a.342.342 0 0 1 .14-.197.35.35 0 0 1 .238-.042l2.906.617a1.214 1.214 0 0 1 1.108-.701zM9.25 12C8.561 12 8 12.562 8 13.25c0 .687.561 1.248 1.25 1.248.687 0 1.248-.561 1.248-1.249 0-.688-.561-1.249-1.249-1.249zm5.5 0c-.687 0-1.248.561-1.248 1.25 0 .687.561 1.248 1.249 1.248.688 0 1.249-.561 1.249-1.249 0-.687-.562-1.249-1.25-1.249zm-5.466 3.99a.327.327 0 0 0-.231.094.33.33 0 0 0 0 .463c.842.842 2.484.913 2.961.913.477 0 2.105-.056 2.961-.913a.361.361 0 0 0 .029-.463.33.33 0 0 0-.464 0c-.547.533-1.684.73-2.512.73-.828 0-1.979-.196-2.512-.73a.326.326 0 0 0-.232-.095z"/></svg>
+            u/cyber-shadow06
+          </a>
+        </div>
+        <div class="mob-credits-right">Powered by<br><strong>StudyTrackO</strong><br>© 2026</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+function clearAuthError() {
+  const errEl = document.getElementById('auth-error');
+  if (errEl) {
+    errEl.textContent = '';
+    errEl.classList.remove('show');
+  }
+}
+
+function showAuthError(msg) {
+  const errEl = document.getElementById('auth-error');
+  if (errEl) {
+    errEl.textContent = msg;
+    errEl.classList.add('show');
+  }
+}
+
+// ── Success state ──
+function showSuccess(title, msg) {
+  document.getElementById('form-login').style.display = 'none';
+  document.getElementById('success-title').textContent = title;
+  document.getElementById('success-msg').textContent   = msg;
+  document.getElementById('success-state').classList.add('show');
+}
+</script>
+
+<!-- Firebase Auth Module - using compat SDK for reliability -->
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js" integrity="sha384-+qAK62g9QN3/svEPVxD7iHwif8nebCQV1sf/iTpd2MAi6+M44jT/dtvLhVKmWuwg" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js" integrity="sha384-K+SxO5bp1Ly6lZn4IFTEJfX5qYj0HF1mKtpUWL7YolF8aUpkBaOIiYnzqd8CGtcT" crossorigin="anonymous"></script>
+<script>
+  const firebaseConfig = {
+    apiKey:            "AIzaSyAcubTzIlGJTWwPbXKt8jV9E3fvZaGxKzY",
+    authDomain:        "studytracko-59ae8.firebaseapp.com",
+    projectId:         "studytracko-59ae8",
+    storageBucket:     "studytracko-59ae8.firebasestorage.app",
+    messagingSenderId: "866691826957",
+    appId:             "1:866691826957:web:3b9031781b6d4f13889c44"
+  };
+
+  firebase.initializeApp(firebaseConfig);
+  const auth     = firebase.auth();
+  const provider = new firebase.auth.GoogleAuthProvider();
+
+  function saveUser(user) {
+    const fallbackName = user.email ? user.email.split('@')[0] : 'Student';
+    const name = user.displayName || fallbackName;
+    localStorage.setItem('st_user', JSON.stringify({
+      uid:    user.uid,
+      name:   name,
+      email:  user.email || '',
+      avatar: (name || 'S')[0].toUpperCase()
+    }));
+  }
+
+  function goToDashboard() {
+    window.location.href = 'app.html';
+  }
+
+  // ── Google Sign-In with popup ──
+  window.fbGoogle = () => {
+    clearAuthError();
+    const btn = document.getElementById('google-btn');
+    const txt = document.getElementById('google-btn-text');
+    if (btn) btn.classList.add('loading');
+    if (txt) txt.textContent = 'Signing in…';
+
+    auth.signInWithPopup(provider)
+      .then(({ user }) => {
+        saveUser(user);
+        showSuccess('Signed in with Google! 🎉', 'Taking you to your dashboard…');
+        setTimeout(goToDashboard, 1000);
+      })
+      .catch(err => {
+        if (btn) btn.classList.remove('loading');
+        if (txt) txt.textContent = 'Continue with Google';
+        if (err.code !== 'auth/popup-closed-by-user' && err.code !== 'auth/cancelled-popup-request') {
+          showAuthError(err.message || 'Google sign-in failed. Please try again.');
+        }
+      });
+  };
+</script>
+</body>
+</html>

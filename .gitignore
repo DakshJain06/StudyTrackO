@@ -1,0 +1,135 @@
+# ── Environment Variables & Secrets (NEVER commit) ──
+.env
+.env.*
+*.env
+*.env.*
+!.env.example
+
+# ── Firebase, Google Cloud & Service Account Credentials ──
+*firebase-adminsdk*.json
+*-adminsdk-*.json
+*service-account*.json
+*serviceaccount*.json
+*serviceAccount*.json
+*ServiceAccount*.json
+*credentials*.json
+*client_secret*.json
+google-services.json
+GoogleService-Info.plist
+.firebaserc
+
+# ── Private Keys, Certificates & Keystores ──
+*.pem
+*.key
+*.crt
+*.cer
+*.der
+*.pfx
+*.p12
+*.jks
+*.keystore
+*.ppk
+*.asc
+*.gpg
+id_rsa
+id_rsa.*
+id_ed25519
+id_ed25519.*
+local.properties
+
+# ── Vercel & Local Tooling ──
+.vercel
+.vercel/
+
+# ── Dependencies ──
+node_modules/
+.pnp
+.pnp.js
+.npm/
+.pnpm-store/
+.yarn/
+vendor/
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# ── Build, Cache & Distribution Outputs ──
+dist/
+build/
+out/
+.next/
+.output/
+.turbo/
+.cache/
+coverage/
+.gradle/
+*.apk
+*.aab
+
+# ── Backups, Archives, Exports & Private Project Dumps ──
+Backups/
+New Backup/
+StudyTrackO - Admin/
+StudyTrackO - Dev/
+PROJECT_DUMP.md
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.rar
+*.7z
+*.bak
+*.backup
+*.old
+*.sql
+*.sqlite
+*.sqlite3
+*.db
+*.dump
+*.csv
+studytracko-backup-*.json
+studytracko-students-*.csv
+student-*-sessions.csv
+student-*-report.json
+
+# ── Logs & Temporary Files ──
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+firebase-debug.log*
+firestore-debug.log*
+ui-debug.log*
+logs/
+tmp/
+temp/
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+*.pid
+*.seed
+*.pid.lock
+
+# ── IDE & Editor Files ──
+.vscode/
+.idea/
+.history/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# ── OS Generated Files ──
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+ehthumbs.db
+Desktop.ini

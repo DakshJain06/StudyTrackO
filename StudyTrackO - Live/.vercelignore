@@ -1,0 +1,14 @@
+.env
+.env.*
+.vercel
+node_modules
+*-firebase-adminsdk-*.json
+*service-account*.json
+*.pem
+*.key
+*.log
+*.md
+*.zip
+.git
+package.json
+package-lock.json

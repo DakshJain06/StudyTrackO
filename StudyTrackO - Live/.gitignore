@@ -1,0 +1,54 @@
+# Environment variables & secrets
+.env
+.env.*
+*.env
+*.env.*
+
+# Vercel & dependencies
+.vercel
+node_modules/
+
+# Credentials, keys & certificates
+*firebase-adminsdk*.json
+*-adminsdk-*.json
+*service-account*.json
+*serviceaccount*.json
+*serviceAccount*.json
+*ServiceAccount*.json
+*credentials*.json
+*client_secret*.json
+google-services.json
+GoogleService-Info.plist
+.firebaserc
+*.pem
+*.key
+*.crt
+*.cer
+*.pfx
+*.p12
+*.jks
+*.keystore
+
+# Exports, backups & archives
+*.csv
+*.zip
+*.bak
+studytracko-backup-*.json
+
+# Build, cache, logs & temp
+dist/
+build/
+.next/
+.output/
+.cache/
+*.log
+tmp/
+temp/
+*.tmp
+
+# IDE & OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini

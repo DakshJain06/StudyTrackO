@@ -1,0 +1,19 @@
+.env
+.env.*
+.vercel
+node_modules
+*-firebase-adminsdk-*.json
+*service-account*.json
+*.pem
+*.key
+*.jks
+*.keystore
+*.p12
+Backups/
+New Backup/
+StudyTrackO - Dev/
+PROJECT_DUMP.md
+*.md
+*.zip
+*.log
+.git
